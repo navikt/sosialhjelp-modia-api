@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 group = "no.nav.sosialhjelp"
 
 plugins {
+    id("nl.littlerobots.version-catalog-update") version "1.1.2"
     alias(libs.plugins.versions)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.kotlin.jvm)
