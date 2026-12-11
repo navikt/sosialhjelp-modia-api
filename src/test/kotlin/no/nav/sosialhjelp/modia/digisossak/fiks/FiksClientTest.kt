@@ -157,7 +157,7 @@ internal class FiksClientTest {
                 .setBody(okDigisossakResponseString()),
         )
 
-        assertThat(fiksClient.hentDigisosSak(id, audit = false)).isNotNull
+        assertThat(fiksClient.hentDigisosSak(id)).isNotNull
         verify(exactly = 0) { auditService.reportFiks(any(), any(), any(), any(), any()) }
     }
 

@@ -21,14 +21,15 @@ class TilgangskontrollService(
     private val auditService: AuditService,
     private val fiksClient: FiksClient,
 ) {
+    // Denne audit logger ikke bevisst, da man ikke skal audit logge kall som ikke har gitt tilgang.
     fun hentDigisosSakMedTilgang(
         fiksDigisosId: String,
         token: String,
         sendtFnr: String?,
     ): DigisosSak {
-        val sak = fiksClient.hentDigisosSak(fiksDigisosId, audit = false)
+        val sak = fiksClient.hentDigisosSak(fiksDigisosId)
         val eier = sak.sokerFnr
-        if (eier.isNullOrBlank()) {
+        if (eier.isBlank()) {
             throw ManglendeTilgangException("Saken mangler søkerident.")
         }
         // TODO: Fjern støtte for fødselsnummer i request body når sosialhjelp-modia har sluttet å sende det.

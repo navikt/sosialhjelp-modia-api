@@ -66,7 +66,7 @@ internal class DigisosSakTilgangTest {
 
     @BeforeEach
     fun init() {
-        every { fiksClient.hentDigisosSak("sak-id", audit = false) } returns sak
+        every { fiksClient.hentDigisosSak("sak-id") } returns sak
         every { sak.sokerFnr } returns "sakens-eier"
         every { pdlClient.hentPerson(any(), "token") } returns person()
         every { skjermedePersonerClient.erPersonSkjermet("sakens-eier", "token") } returns false
@@ -122,7 +122,7 @@ internal class DigisosSakTilgangTest {
 
         mvc.perform(foresporsel("saksStatus", "sakens-eier".takeIf { medBody })).andExpect(status().isOk)
 
-        verify(exactly = 1) { fiksClient.hentDigisosSak("sak-id", audit = false) }
+        verify(exactly = 1) { fiksClient.hentDigisosSak("sak-id") }
         verify(exactly = 1) { auditService.reportToAuditlog("sakens-eier", "/sak-id/saksStatus", HttpMethod.POST, Access.PERMIT) }
     }
 
@@ -137,7 +137,7 @@ internal class DigisosSakTilgangTest {
 
     @Test
     fun `returnerer 404 uten oppslagslogg når Fiks ikke finner saken`() {
-        every { fiksClient.hentDigisosSak("sak-id", audit = false) } throws FiksNotFoundException("Ikke funnet", null)
+        every { fiksClient.hentDigisosSak("sak-id") } throws FiksNotFoundException("Ikke funnet", null)
 
         mvc.perform(foresporsel("saksStatus")).andExpect(status().isNotFound)
 

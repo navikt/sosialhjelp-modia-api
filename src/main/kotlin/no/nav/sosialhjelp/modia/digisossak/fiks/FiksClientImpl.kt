@@ -44,12 +44,9 @@ class FiksClientImpl(
 ) : FiksClient {
     private val baseUrl = clientProperties.fiksDigisosEndpointUrl
 
-    override fun hentDigisosSak(
-        digisosId: String,
-        audit: Boolean,
-    ): DigisosSak =
+    override fun hentDigisosSak(digisosId: String): DigisosSak =
         hentDigisosSakFraCache(digisosId)?.also { log.info("Hentet digisosSak=$digisosId fra cache") }
-            ?: hentDigisosSakFraFiks(digisosId, audit)
+            ?: hentDigisosSakFraFiks(digisosId)
 
     override fun <T : Any> hentDokument(
         fnr: String,
@@ -58,7 +55,10 @@ class FiksClientImpl(
         requestedClass: Class<out T>,
         cacheKey: String?,
     ): T =
-        hentDokumentFraCache(cacheKey ?: dokumentlagerId, requestedClass)?.also { log.info("Hentet dokument=$dokumentlagerId fra cache") }
+        hentDokumentFraCache(
+            cacheKey ?: dokumentlagerId,
+            requestedClass,
+        )?.also { log.info("Hentet dokument=$dokumentlagerId fra cache") }
             ?: hentDokumentFraFiks(fnr, digisosId, dokumentlagerId, requestedClass, cacheKey ?: dokumentlagerId)
 
     private fun skalBrukeCache(): Boolean = RequestUtils.getSosialhjelpModiaSessionId() != null
@@ -74,10 +74,7 @@ class FiksClientImpl(
     // cache key = "<sessionId>_<digisosId>" eller "<sessionId>_<dokumentlagerId>"
     private fun cacheKeyFor(id: String) = "${RequestUtils.getSosialhjelpModiaSessionId()}_$id"
 
-    private fun hentDigisosSakFraFiks(
-        digisosId: String,
-        audit: Boolean,
-    ): DigisosSak {
+    private fun hentDigisosSakFraFiks(digisosId: String): DigisosSak {
         val sporingsId = genererSporingsId()
 
         val digisosSak: DigisosSak =
@@ -111,9 +108,6 @@ class FiksClientImpl(
         log.info("Hentet DigisosSak $digisosId fra Fiks")
         return digisosSak
             .also {
-                if (audit) {
-                    auditService.reportFiks(it.sokerFnr, "$baseUrl/digisos/api/v1/nav/soknader/$digisosId", HttpMethod.GET, sporingsId)
-                }
                 lagreTilCache(digisosId, it)
             }
     }
@@ -125,7 +119,12 @@ class FiksClientImpl(
     ) {
         if (skalBrukeCache()) {
             log.info("Lagret digisossak/dokument id=$id til cache")
-            redisService.set(RedisKeyType.FIKS_CLIENT, cacheKeyFor(id), sosialhjelpJsonMapper.writeValueAsBytes(content), timeToLive)
+            redisService.set(
+                RedisKeyType.FIKS_CLIENT,
+                cacheKeyFor(id),
+                sosialhjelpJsonMapper.writeValueAsBytes(content),
+                timeToLive,
+            )
         }
     }
 
