@@ -1,8 +1,8 @@
 package no.nav.sosialhjelp.modia.soknad.oppgave
 
+import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.modia.digisossak.domain.Oppgave
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.logger
 import no.nav.sosialhjelp.modia.soknad.vedlegg.InternalVedlegg
 import no.nav.sosialhjelp.modia.soknad.vedlegg.VedleggService
@@ -11,12 +11,10 @@ import java.time.LocalDate
 
 @Component
 class OppgaveService(
-    private val fiksClient: FiksClient,
     private val eventService: EventService,
     private val vedleggService: VedleggService,
 ) {
-    fun hentOppgaver(fiksDigisosId: String): List<OppgaveResponse> {
-        val digisosSak = fiksClient.hentDigisosSak(fiksDigisosId)
+    fun hentOppgaver(digisosSak: DigisosSak): List<OppgaveResponse> {
         val model = eventService.createModel(digisosSak)
 
         if (model.oppgaver.isEmpty()) {
@@ -38,7 +36,7 @@ class OppgaveService(
                         erFraInnsyn = it.erFraInnsyn,
                     )
                 }.filter { it.antallVedlegg < 1 }
-        log.info("Hentet ${oppgaveResponseList.size} oppgaver for fiksDigisosId=$fiksDigisosId")
+        log.info("Hentet ${oppgaveResponseList.size} oppgaver for fiksDigisosId=${digisosSak.fiksDigisosId}")
         return oppgaveResponseList
     }
 

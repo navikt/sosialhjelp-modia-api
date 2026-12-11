@@ -1,6 +1,5 @@
 package no.nav.sosialhjelp.modia.utbetalinger
 
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.tilgang.TilgangskontrollService
 import no.nav.sosialhjelp.modia.utils.Ident
 import org.springframework.http.HttpHeaders.AUTHORIZATION
@@ -20,7 +19,6 @@ import java.time.format.DateTimeFormatter.ISO_LOCAL_DATE
 @RequestMapping("/api", produces = ["application/json;charset=UTF-8"], consumes = ["application/json;charset=UTF-8"])
 class UtbetalingerController(
     private val utbetalingerService: UtbetalingerService,
-    private val fiksClient: FiksClient,
     private val tilgangskontrollService: TilgangskontrollService,
 ) {
     @PostMapping("/utbetalinger")
@@ -47,11 +45,13 @@ class UtbetalingerController(
     fun hentUtbetalingerForDigisosSak(
         @PathVariable fiksDigisosId: String,
         @RequestHeader(value = AUTHORIZATION) token: String,
-        @RequestBody ident: Ident,
+        @RequestBody(required = false) ident: Ident?,
     ): ResponseEntity<List<UtbetalingerResponse>> {
-        tilgangskontrollService.harTilgang(ident.fnr, token, "/$fiksDigisosId/utbetalinger", HttpMethod.POST)
-
-        val digisosSak = fiksClient.hentDigisosSak(fiksDigisosId)
-        return ResponseEntity.ok().body(utbetalingerService.hentUtbetalingerForDigisosSak(digisosSak))
+        val sak = tilgangskontrollService.hentDigisosSakMedTilgang(fiksDigisosId, token, ident?.fnr)
+        val utbetalinger = utbetalingerService.hentUtbetalingerForDigisosSak(sak)
+        if (utbetalinger.isNotEmpty()) {
+            tilgangskontrollService.loggVisningAvDigisosSak(sak, "/$fiksDigisosId/utbetalinger")
+        }
+        return ResponseEntity.ok(utbetalinger)
     }
 }

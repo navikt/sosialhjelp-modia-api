@@ -1,9 +1,9 @@
 package no.nav.sosialhjelp.modia.soknad.vilkar
 
+import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.modia.digisossak.domain.OppgaveStatus
 import no.nav.sosialhjelp.modia.digisossak.domain.Utbetaling
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.logger
 import no.nav.sosialhjelp.modia.soknad.dokumentasjonkrav.DOKUMENTASJONKRAV_UTEN_SAK_TITTEL
 import no.nav.sosialhjelp.modia.soknad.dokumentasjonkrav.hentSakstittel
@@ -11,11 +11,9 @@ import org.springframework.stereotype.Component
 
 @Component
 class VilkarService(
-    private val fiksClient: FiksClient,
     private val eventService: EventService,
 ) {
-    fun hentVilkar(fiksDigisosId: String): List<VilkarResponse> {
-        val digisosSak = fiksClient.hentDigisosSak(fiksDigisosId)
+    fun hentVilkar(digisosSak: DigisosSak): List<VilkarResponse> {
         val model = eventService.createModel(digisosSak)
         if (model.vilkar.isEmpty()) {
             return emptyList()

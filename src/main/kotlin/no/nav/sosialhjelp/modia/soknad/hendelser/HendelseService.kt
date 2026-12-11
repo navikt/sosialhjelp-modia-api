@@ -1,10 +1,10 @@
 package no.nav.sosialhjelp.modia.soknad.hendelser
 
+import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.modia.digisossak.domain.Hendelse
 import no.nav.sosialhjelp.modia.digisossak.domain.InternalDigisosSoker
 import no.nav.sosialhjelp.modia.digisossak.domain.UtbetalingsStatus
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.logger
 import no.nav.sosialhjelp.modia.soknad.vedlegg.InternalVedlegg
 import no.nav.sosialhjelp.modia.soknad.vedlegg.VedleggService
@@ -16,12 +16,10 @@ import kotlin.math.floor
 
 @Component
 class HendelseService(
-    private val fiksClient: FiksClient,
     private val eventService: EventService,
     private val vedleggService: VedleggService,
 ) {
-    fun hentHendelser(fiksDigisosId: String): List<HendelseResponse> {
-        val digisosSak = fiksClient.hentDigisosSak(fiksDigisosId)
+    fun hentHendelser(digisosSak: DigisosSak): List<HendelseResponse> {
         val model = eventService.createModel(digisosSak)
 
         val vedlegg: List<InternalVedlegg> = vedleggService.hentEttersendteVedlegg(digisosSak, model)
@@ -33,7 +31,7 @@ class HendelseService(
             model.historikk
                 .sortedBy { it.tidspunkt }
                 .map { HendelseResponse(it.tittel, it.tidspunkt.toString(), it.beskrivelse, it.filbeskrivelse) }
-        log.info("Hentet historikk for fiksDigisosId=$fiksDigisosId")
+        log.info("Hentet historikk for fiksDigisosId=${digisosSak.fiksDigisosId}")
         return responseList.sortedByDescending { it.tidspunkt }
     }
 

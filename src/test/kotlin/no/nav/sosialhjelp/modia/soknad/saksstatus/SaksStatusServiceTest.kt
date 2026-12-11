@@ -2,6 +2,7 @@ package no.nav.sosialhjelp.modia.soknad.saksstatus
 
 import io.mockk.clearMocks
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.modia.digisossak.domain.InternalDigisosSoker
@@ -11,17 +12,15 @@ import no.nav.sosialhjelp.modia.digisossak.domain.UtfallVedtak
 import no.nav.sosialhjelp.modia.digisossak.domain.Vedtak
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
 import no.nav.sosialhjelp.modia.digisossak.event.SAK_DEFAULT_TITTEL
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 internal class SaksStatusServiceTest {
-    private val fiksClient: FiksClient = mockk()
     private val eventService: EventService = mockk()
 
-    private val service = SaksStatusService(fiksClient, eventService)
+    private val service = SaksStatusService(eventService)
 
     private val mockDigisosSak: DigisosSak = mockk()
 
@@ -30,9 +29,9 @@ internal class SaksStatusServiceTest {
 
     @BeforeEach
     fun init() {
-        clearMocks(fiksClient, eventService)
+        clearMocks(eventService)
 
-        coEvery { fiksClient.hentDigisosSak(any()) } returns mockDigisosSak
+        every { mockDigisosSak.fiksDigisosId } returns "123"
     }
 
     @Test
@@ -40,7 +39,7 @@ internal class SaksStatusServiceTest {
         val model = InternalDigisosSoker()
         coEvery { eventService.createModel(any()) } returns model
 
-        val response: List<SaksStatusResponse> = service.hentSaksStatuser("123")
+        val response: List<SaksStatusResponse> = service.hentSaksStatuser(mockDigisosSak)
 
         assertThat(response).isEmpty()
     }
@@ -62,7 +61,7 @@ internal class SaksStatusServiceTest {
 
         coEvery { eventService.createModel(any()) } returns model
 
-        val response: List<SaksStatusResponse> = service.hentSaksStatuser("123")
+        val response: List<SaksStatusResponse> = service.hentSaksStatuser(mockDigisosSak)
 
         assertThat(response).isNotNull
         assertThat(response).hasSize(1)
@@ -96,7 +95,7 @@ internal class SaksStatusServiceTest {
 
         coEvery { eventService.createModel(any()) } returns model
 
-        val response: List<SaksStatusResponse> = service.hentSaksStatuser("123")
+        val response: List<SaksStatusResponse> = service.hentSaksStatuser(mockDigisosSak)
 
         assertThat(response).isNotNull
         assertThat(response).hasSize(1)
@@ -132,7 +131,7 @@ internal class SaksStatusServiceTest {
 
         coEvery { eventService.createModel(any()) } returns model
 
-        val response: List<SaksStatusResponse> = service.hentSaksStatuser("123")
+        val response: List<SaksStatusResponse> = service.hentSaksStatuser(mockDigisosSak)
 
         assertThat(response).isNotNull
         assertThat(response).hasSize(1)
@@ -182,7 +181,7 @@ internal class SaksStatusServiceTest {
 
         coEvery { eventService.createModel(any()) } returns model
 
-        val response: List<SaksStatusResponse> = service.hentSaksStatuser("123")
+        val response: List<SaksStatusResponse> = service.hentSaksStatuser(mockDigisosSak)
 
         assertThat(response).isNotNull
         assertThat(response).hasSize(2)

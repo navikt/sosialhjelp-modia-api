@@ -71,40 +71,39 @@ class SoknadsoversiktController(
     fun getSoknadDetaljer(
         @PathVariable fiksDigisosId: String,
         @RequestHeader(value = HttpHeaders.AUTHORIZATION) token: String,
-        @RequestBody ident: Ident,
+        @RequestBody(required = false) ident: Ident?,
     ): ResponseEntity<SoknadDetaljerResponse> {
-        tilgangskontrollService.harTilgang(ident.fnr, token, "/$fiksDigisosId/soknadDetaljer", HttpMethod.POST)
-
-        val sak = fiksClient.hentDigisosSak(fiksDigisosId)
+        val sak = tilgangskontrollService.hentDigisosSakMedTilgang(fiksDigisosId, token, ident?.fnr)
         val model = eventService.createSoknadsoversiktModel(sak)
         val saksDetaljerResponse =
             SoknadDetaljerResponse(
                 fiksDigisosId = sak.fiksDigisosId,
                 soknadTittel = hentSoknadTittel(sak, model),
                 status = model.status,
-                harOppgaver = harOppgaver(model, sak.fiksDigisosId),
-                harDokumentasjonkrav = harDokumentasjonkrav(model, sak.fiksDigisosId),
+                harOppgaver = harOppgaver(model, sak),
+                harDokumentasjonkrav = harDokumentasjonkrav(model, sak),
                 harVilkar = harVilkar(model),
             )
+        tilgangskontrollService.loggVisningAvDigisosSak(sak, "/$fiksDigisosId/soknadDetaljer")
         return ResponseEntity.ok().body(saksDetaljerResponse)
     }
 
     private fun harOppgaver(
         model: InternalDigisosSoker,
-        fiksDigisosId: String,
+        sak: DigisosSak,
     ): Boolean =
         when {
             model.oppgaver.isEmpty() -> false
-            else -> oppgaveService.hentOppgaver(fiksDigisosId).isNotEmpty()
+            else -> oppgaveService.hentOppgaver(sak).isNotEmpty()
         }
 
     private fun harDokumentasjonkrav(
         model: InternalDigisosSoker,
-        fiksDigisosId: String,
+        sak: DigisosSak,
     ): Boolean =
         when {
             model.dokumentasjonkrav.isEmpty() -> false
-            else -> dokumentasjonkravService.hentDokumentasjonkrav(fiksDigisosId).isNotEmpty()
+            else -> dokumentasjonkravService.hentDokumentasjonkrav(sak).isNotEmpty()
         }
 
     private fun harVilkar(model: InternalDigisosSoker): Boolean =

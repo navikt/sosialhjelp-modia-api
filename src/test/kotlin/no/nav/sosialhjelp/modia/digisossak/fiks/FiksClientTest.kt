@@ -149,6 +149,19 @@ internal class FiksClientTest {
     }
 
     @Test
+    fun `oppslag for tilgangskontroll logges ikke i oppslagsloggen`() {
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .setBody(okDigisossakResponseString()),
+        )
+
+        assertThat(fiksClient.hentDigisosSak(id)).isNotNull
+        verify(exactly = 0) { auditService.reportFiks(any(), any(), any(), any(), any()) }
+    }
+
+    @Test
     fun `GET eksakt 0 DigisosSak dersom den er eldre enn 15 maneder`() {
         mockWebServer.enqueue(
             MockResponse()

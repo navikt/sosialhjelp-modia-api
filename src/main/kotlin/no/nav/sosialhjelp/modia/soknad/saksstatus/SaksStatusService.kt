@@ -1,20 +1,19 @@
 package no.nav.sosialhjelp.modia.soknad.saksstatus
 
+import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.modia.digisossak.domain.Sak
 import no.nav.sosialhjelp.modia.digisossak.domain.SaksStatus
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
 import no.nav.sosialhjelp.modia.digisossak.event.SAK_DEFAULT_TITTEL
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.logger
 import org.springframework.stereotype.Component
 
 @Component
 class SaksStatusService(
-    private val fiksClient: FiksClient,
     private val eventService: EventService,
 ) {
-    fun hentSaksStatuser(fiksDigisosId: String): List<SaksStatusResponse> {
-        val digisosSak = fiksClient.hentDigisosSak(fiksDigisosId)
+    fun hentSaksStatuser(digisosSak: DigisosSak): List<SaksStatusResponse> {
+        val fiksDigisosId = digisosSak.fiksDigisosId
         val model = eventService.createModel(digisosSak)
 
         if (model.saker.isEmpty()) {

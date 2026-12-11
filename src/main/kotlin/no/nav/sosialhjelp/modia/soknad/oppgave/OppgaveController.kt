@@ -3,7 +3,6 @@ package no.nav.sosialhjelp.modia.soknad.oppgave
 import no.nav.sosialhjelp.modia.tilgang.TilgangskontrollService
 import no.nav.sosialhjelp.modia.utils.Ident
 import org.springframework.http.HttpHeaders.AUTHORIZATION
-import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PathVariable
@@ -23,14 +22,14 @@ class OppgaveController(
     fun hentOppgaver(
         @PathVariable fiksDigisosId: String,
         @RequestHeader(value = AUTHORIZATION) token: String,
-        @RequestBody ident: Ident,
+        @RequestBody(required = false) ident: Ident?,
     ): ResponseEntity<List<OppgaveResponse>> {
-        tilgangskontrollService.harTilgang(ident.fnr, token, "/$fiksDigisosId/oppgaver", HttpMethod.POST)
-
-        val oppgaver = oppgaveService.hentOppgaver(fiksDigisosId)
+        val sak = tilgangskontrollService.hentDigisosSakMedTilgang(fiksDigisosId, token, ident?.fnr)
+        val oppgaver = oppgaveService.hentOppgaver(sak)
         if (oppgaver.isEmpty()) {
             return ResponseEntity(HttpStatus.NO_CONTENT)
         }
+        tilgangskontrollService.loggVisningAvDigisosSak(sak, "/$fiksDigisosId/oppgaver")
         return ResponseEntity.ok(oppgaver)
     }
 }

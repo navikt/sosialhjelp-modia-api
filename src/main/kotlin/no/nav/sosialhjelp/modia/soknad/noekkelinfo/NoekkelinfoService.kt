@@ -1,10 +1,10 @@
 package no.nav.sosialhjelp.modia.soknad.noekkelinfo
 
+import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.api.fiks.OriginalSoknadNAV
 import no.nav.sosialhjelp.modia.digisossak.domain.InternalDigisosSoker
 import no.nav.sosialhjelp.modia.digisossak.domain.NavKontorInformasjon
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.hentSoknadTittel
 import no.nav.sosialhjelp.modia.kommune.KommuneService
 import no.nav.sosialhjelp.modia.kommune.KommunenavnService
@@ -14,19 +14,17 @@ import org.springframework.stereotype.Component
 
 @Component
 class NoekkelinfoService(
-    private val fiksClient: FiksClient,
     private val eventService: EventService,
     private val kommunenavnService: KommunenavnService,
     private val kommuneService: KommuneService,
 ) {
-    fun hentNoekkelInfo(fiksDigisosId: String): SoknadNoekkelinfoResponse {
-        val digisosSak = fiksClient.hentDigisosSak(fiksDigisosId)
+    fun hentNoekkelInfo(digisosSak: DigisosSak): SoknadNoekkelinfoResponse {
         val model = eventService.createModel(digisosSak)
         val kommunenavn = hentBehandlendekommune(digisosSak.kommunenummer)
         val erPapirSoknad = papirSoknad(digisosSak.originalSoknadNAV)
 
         val behandlendeNavKontor: NavKontorInformasjon? = model.navKontorHistorikk.lastOrNull()
-        log.info("Søknadsstatus=${model.status.name} for $fiksDigisosId")
+        log.info("Søknadsstatus=${model.status.name} for ${digisosSak.fiksDigisosId}")
         return SoknadNoekkelinfoResponse(
             tittel = hentSoknadTittel(digisosSak, model),
             status = model.status,

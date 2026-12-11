@@ -11,7 +11,6 @@ import no.nav.sosialhjelp.modia.digisossak.event.EventService
 import no.nav.sosialhjelp.modia.digisossak.event.Titler.SOKNAD_MOTTATT
 import no.nav.sosialhjelp.modia.digisossak.event.Titler.SOKNAD_SENDT
 import no.nav.sosialhjelp.modia.digisossak.event.Titler.SOKNAD_UNDER_BEHANDLING
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.soknad.vedlegg.VedleggService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -20,10 +19,9 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 internal class HendelseServiceTest {
-    private val fiksClient: FiksClient = mockk()
     private val eventService: EventService = mockk()
     private val vedleggsService: VedleggService = mockk()
-    private val service = HendelseService(fiksClient, eventService, vedleggsService)
+    private val service = HendelseService(eventService, vedleggsService)
 
     private val mockDigisosSak: DigisosSak = mockk()
 
@@ -37,9 +35,9 @@ internal class HendelseServiceTest {
 
     @BeforeEach
     fun init() {
-        clearMocks(eventService, fiksClient)
+        clearMocks(eventService)
 
-        coEvery { fiksClient.hentDigisosSak(any()) } returns mockDigisosSak
+        every { mockDigisosSak.fiksDigisosId } returns "123"
         coEvery { vedleggsService.hentEttersendteVedlegg(any(), any()) } returns emptyList()
         every { mockDigisosSak.ettersendtInfoNAV } returns mockk()
         every { mockDigisosSak.originalSoknadNAV?.timestampSendt } returns tidspunktSendt.toInstant(ZoneOffset.UTC).toEpochMilli()
@@ -52,7 +50,7 @@ internal class HendelseServiceTest {
 
         coEvery { eventService.createModel(any()) } returns model
 
-        val hendelser = service.hentHendelser("123")
+        val hendelser = service.hentHendelser(mockDigisosSak)
 
         assertThat(hendelser).hasSize(1)
         assertThat(hendelser[0].beskrivelse).isEqualTo(tittelSendt)
@@ -72,7 +70,7 @@ internal class HendelseServiceTest {
 
         coEvery { eventService.createModel(any()) } returns model
 
-        val hendelser = service.hentHendelser("123")
+        val hendelser = service.hentHendelser(mockDigisosSak)
 
         assertThat(hendelser).hasSize(3)
     }

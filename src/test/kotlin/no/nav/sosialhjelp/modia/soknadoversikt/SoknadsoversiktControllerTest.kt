@@ -92,6 +92,7 @@ internal class SoknadsoversiktControllerTest {
         clearAllMocks()
 
         coEvery { tilgangskontrollService.harTilgang(any(), any(), any(), any()) } just Runs
+        every { tilgangskontrollService.loggVisningAvDigisosSak(any(), any()) } just Runs
 
         every { digisosSak1.fiksDigisosId } returns id1
         every { digisosSak1.sistEndret } returns 0L
@@ -123,11 +124,9 @@ internal class SoknadsoversiktControllerTest {
         every { digisosSak5.originalSoknadNAV } returns null
         coEvery { eventService.createModel(digisosSak5) } returns model5
 
-        coEvery { oppgaveService.hentOppgaver(id1) } returns listOf(oppgaveResponseMock, oppgaveResponseMock) // 2 oppgaver
-        coEvery { oppgaveService.hentOppgaver(id2) } returns listOf(oppgaveResponseMock) // 1 oppgave
-        coEvery { dokumentasjonkravService.hentDokumentasjonkrav(id3) } returns listOf(dokumentasjonkravMock) // 1 oppgave
-        coEvery { dokumentasjonkravService.hentDokumentasjonkrav(id4) } returns listOf(dokumentasjonkravMock) // 1 oppgave
-        coEvery { dokumentasjonkravService.hentDokumentasjonkrav(id5) } returns listOf(dokumentasjonkravMock) // 1 oppgave
+        coEvery { oppgaveService.hentOppgaver(digisosSak1) } returns listOf(oppgaveResponseMock, oppgaveResponseMock)
+        coEvery { oppgaveService.hentOppgaver(digisosSak2) } returns listOf(oppgaveResponseMock)
+        coEvery { dokumentasjonkravService.hentDokumentasjonkrav(digisosSak3) } returns listOf(dokumentasjonkravMock)
 
         every { model1.historikk } returns
             mutableListOf(
@@ -288,9 +287,9 @@ internal class SoknadsoversiktControllerTest {
                 null,
             )
 
-        coEvery { fiksClient.hentDigisosSak(id1) } returns digisosSak1
-        coEvery { fiksClient.hentDigisosSak(id2) } returns digisosSak2
-        coEvery { fiksClient.hentDigisosSak(id3) } returns digisosSak3
+        every { tilgangskontrollService.hentDigisosSakMedTilgang(id1, "token", fnr) } returns digisosSak1
+        every { tilgangskontrollService.hentDigisosSakMedTilgang(id2, "token", fnr) } returns digisosSak2
+        every { tilgangskontrollService.hentDigisosSakMedTilgang(id3, "token", fnr) } returns digisosSak3
         coEvery { eventService.createSoknadsoversiktModel(digisosSak1) } returns model1
         coEvery { eventService.createSoknadsoversiktModel(digisosSak2) } returns model2
         coEvery { eventService.createSoknadsoversiktModel(digisosSak3) } returns model3
@@ -363,7 +362,7 @@ internal class SoknadsoversiktControllerTest {
 
     @Test
     fun `getSoknadDetaljer - hvis model ikke har noen oppgaver, skal ikke oppgaveService kalles`() {
-        coEvery { fiksClient.hentDigisosSak(id1) } returns digisosSak1
+        every { tilgangskontrollService.hentDigisosSakMedTilgang(id1, "token", fnr) } returns digisosSak1
         coEvery { eventService.createSoknadsoversiktModel(digisosSak1) } returns model1
 
         every { model1.status } returns SoknadsStatus.MOTTATT

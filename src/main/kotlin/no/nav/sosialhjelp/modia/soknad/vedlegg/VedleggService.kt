@@ -22,8 +22,7 @@ class VedleggService(
     private val eventService: EventService,
     private val soknadVedleggService: SoknadVedleggService,
 ) {
-    fun hentAlleOpplastedeVedlegg(fiksDigisosId: String): List<InternalVedlegg> {
-        val digisosSak = fiksClient.hentDigisosSak(fiksDigisosId)
+    fun hentAlleOpplastedeVedlegg(digisosSak: DigisosSak): List<InternalVedlegg> {
         val model = eventService.createModel(digisosSak)
 
         val soknadVedlegg = soknadVedleggService.hentSoknadVedleggMedStatus(digisosSak, LASTET_OPP_STATUS)

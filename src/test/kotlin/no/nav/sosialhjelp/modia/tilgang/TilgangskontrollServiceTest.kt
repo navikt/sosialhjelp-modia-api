@@ -28,7 +28,7 @@ internal class TilgangskontrollServiceTest {
     private val skjermedePersonerClient: SkjermedePersonerClient = mockk()
     private val auditService: AuditService = mockk()
 
-    private val service = TilgangskontrollService(pdlClient, skjermedePersonerClient, auditService)
+    private val service = TilgangskontrollService(pdlClient, skjermedePersonerClient, auditService, mockk())
 
     private val fnr = "fnr"
     private val pdlPersonUtenBeskyttelse = PdlHentPerson(PdlPerson(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()))
