@@ -44,9 +44,12 @@ class FiksClientImpl(
 ) : FiksClient {
     private val baseUrl = clientProperties.fiksDigisosEndpointUrl
 
-    override fun hentDigisosSak(digisosId: String): DigisosSak =
+    override fun hentDigisosSak(
+        digisosId: String,
+        audit: Boolean,
+    ): DigisosSak =
         hentDigisosSakFraCache(digisosId)?.also { log.info("Hentet digisosSak=$digisosId fra cache") }
-            ?: hentDigisosSakFraFiks(digisosId)
+            ?: hentDigisosSakFraFiks(digisosId, audit)
 
     override fun <T : Any> hentDokument(
         fnr: String,
@@ -71,7 +74,10 @@ class FiksClientImpl(
     // cache key = "<sessionId>_<digisosId>" eller "<sessionId>_<dokumentlagerId>"
     private fun cacheKeyFor(id: String) = "${RequestUtils.getSosialhjelpModiaSessionId()}_$id"
 
-    private fun hentDigisosSakFraFiks(digisosId: String): DigisosSak {
+    private fun hentDigisosSakFraFiks(
+        digisosId: String,
+        audit: Boolean,
+    ): DigisosSak {
         val sporingsId = genererSporingsId()
 
         val digisosSak: DigisosSak =
@@ -105,7 +111,9 @@ class FiksClientImpl(
         log.info("Hentet DigisosSak $digisosId fra Fiks")
         return digisosSak
             .also {
-                auditService.reportFiks(it.sokerFnr, "$baseUrl/digisos/api/v1/nav/soknader/$digisosId", HttpMethod.GET, sporingsId)
+                if (audit) {
+                    auditService.reportFiks(it.sokerFnr, "$baseUrl/digisos/api/v1/nav/soknader/$digisosId", HttpMethod.GET, sporingsId)
+                }
                 lagreTilCache(digisosId, it)
             }
     }

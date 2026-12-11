@@ -3,7 +3,6 @@ package no.nav.sosialhjelp.modia.soknad.dokumentasjonkrav
 import no.nav.sosialhjelp.modia.tilgang.TilgangskontrollService
 import no.nav.sosialhjelp.modia.utils.Ident
 import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PathVariable
@@ -23,13 +22,14 @@ class DokumentasjonkravController(
     fun hentOppgaver(
         @PathVariable fiksDigisosId: String,
         @RequestHeader(value = HttpHeaders.AUTHORIZATION) token: String,
-        @RequestBody ident: Ident,
+        @RequestBody(required = false) ident: Ident?,
     ): ResponseEntity<List<DokumentasjonkravResponse>> {
-        tilgangskontrollService.harTilgang(ident.fnr, token, "/$fiksDigisosId/dokumentasjonkrav", HttpMethod.POST)
-        val dokumentasjonkrav = dokumentasjonkravService.hentDokumentasjonkrav(fiksDigisosId)
+        val sak = tilgangskontrollService.hentDigisosSakMedTilgang(fiksDigisosId, token, ident?.fnr)
+        val dokumentasjonkrav = dokumentasjonkravService.hentDokumentasjonkrav(sak)
         if (dokumentasjonkrav.isEmpty()) {
             return ResponseEntity(HttpStatus.NO_CONTENT)
         }
+        tilgangskontrollService.loggVisningAvDigisosSak(sak, "/$fiksDigisosId/dokumentasjonkrav")
         return ResponseEntity.ok(dokumentasjonkrav)
     }
 }

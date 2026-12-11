@@ -39,7 +39,6 @@ internal class VedleggServiceTest {
     internal fun setUp() {
         clearAllMocks()
 
-        coEvery { fiksClient.hentDigisosSak(any()) } returns mockDigisosSak
         every { mockDigisosSak.fiksDigisosId } returns "id"
         every { mockDigisosSak.sokerFnr } returns "fnr"
         every { mockDigisosSak.originalSoknadNAV } returns originalSoknad
@@ -72,7 +71,7 @@ internal class VedleggServiceTest {
 
         every { mockDigisosSak.ettersendtInfoNAV?.ettersendelser } returns emptyList()
 
-        val list = service.hentAlleOpplastedeVedlegg(id)
+        val list = service.hentAlleOpplastedeVedlegg(mockDigisosSak)
 
         assertThat(list).isEmpty()
     }
@@ -88,7 +87,7 @@ internal class VedleggServiceTest {
                 InternalVedlegg(dokumenttype, null, null, 1, null, null),
             )
 
-        val list = service.hentAlleOpplastedeVedlegg(id)
+        val list = service.hentAlleOpplastedeVedlegg(mockDigisosSak)
 
         assertThat(list).hasSize(1)
         assertThat(list[0].type).isEqualTo(dokumenttype)
@@ -114,7 +113,7 @@ internal class VedleggServiceTest {
                 ),
             )
 
-        val list = service.hentAlleOpplastedeVedlegg(id)
+        val list = service.hentAlleOpplastedeVedlegg(mockDigisosSak)
 
         assertThat(list).hasSize(0)
     }
@@ -129,7 +128,7 @@ internal class VedleggServiceTest {
 
         coEvery { soknadVedleggService.hentSoknadVedleggMedStatus(any(), LASTET_OPP_STATUS) } returns emptyList()
 
-        val list = service.hentAlleOpplastedeVedlegg(id)
+        val list = service.hentAlleOpplastedeVedlegg(mockDigisosSak)
 
         assertThat(list).hasSize(3)
         assertThat(list[0].type).isEqualTo(dokumenttype_3)
@@ -156,7 +155,7 @@ internal class VedleggServiceTest {
                 InternalVedlegg(dokumenttype_2, null, null, 1, LocalDateTime.ofInstant(tid_soknad, zoneIdOslo), null),
             )
 
-        val list = service.hentAlleOpplastedeVedlegg(id)
+        val list = service.hentAlleOpplastedeVedlegg(mockDigisosSak)
 
         assertThat(list).hasSize(5)
 
@@ -230,7 +229,7 @@ internal class VedleggServiceTest {
             )
         coEvery { soknadVedleggService.hentSoknadVedleggMedStatus(any(), LASTET_OPP_STATUS) } returns emptyList()
 
-        val list = service.hentAlleOpplastedeVedlegg(id)
+        val list = service.hentAlleOpplastedeVedlegg(mockDigisosSak)
 
         assertThat(list).hasSize(2)
         assertThat(list[0].innsendelsesfrist).isNull()
@@ -252,7 +251,7 @@ internal class VedleggServiceTest {
                 InternalVedlegg(dokumenttype, null, null, 1, LocalDateTime.ofInstant(tid_soknad, zoneIdOslo), null),
                 InternalVedlegg(dokumenttype_2, null, null, 1, LocalDateTime.ofInstant(tid_soknad, zoneIdOslo), null),
             )
-        val list = service.hentAlleOpplastedeVedlegg(id)
+        val list = service.hentAlleOpplastedeVedlegg(mockDigisosSak)
 
         assertThat(list).hasSize(5)
 
@@ -304,7 +303,7 @@ internal class VedleggServiceTest {
             mockJsonVedleggSpesifikasjon
         coEvery { soknadVedleggService.hentSoknadVedleggMedStatus(any(), LASTET_OPP_STATUS) } returns emptyList()
 
-        val list = service.hentAlleOpplastedeVedlegg(id)
+        val list = service.hentAlleOpplastedeVedlegg(mockDigisosSak)
 
         assertThat(list).hasSize(3)
 
@@ -331,8 +330,6 @@ internal class VedleggServiceTest {
     }
 
     companion object {
-        private val id = "123"
-
         private val ettersendelse_filnavn_1 = "filnavn.pdf"
         private val ettersendelse_filnavn_2 = "navn på fil.ocr"
         private val ettersendelse_filnavn_3 = "denne filens navn.jpg"

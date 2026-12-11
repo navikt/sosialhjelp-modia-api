@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat
 import no.nav.sosialhjelp.modia.tilgang.TilgangskontrollService
 import no.nav.sosialhjelp.modia.utils.Ident
 import org.springframework.http.HttpHeaders.AUTHORIZATION
-import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PathVariable
@@ -25,11 +24,10 @@ class VedleggController(
     fun hentVedlegg(
         @PathVariable fiksDigisosId: String,
         @RequestHeader(value = AUTHORIZATION) token: String,
-        @RequestBody ident: Ident,
+        @RequestBody(required = false) ident: Ident?,
     ): ResponseEntity<List<VedleggResponse>> {
-        tilgangskontrollService.harTilgang(ident.fnr, token, "/$fiksDigisosId/vedlegg", HttpMethod.POST)
-
-        val internalVedleggList: List<InternalVedlegg> = vedleggService.hentAlleOpplastedeVedlegg(fiksDigisosId)
+        val sak = tilgangskontrollService.hentDigisosSakMedTilgang(fiksDigisosId, token, ident?.fnr)
+        val internalVedleggList: List<InternalVedlegg> = vedleggService.hentAlleOpplastedeVedlegg(sak)
         if (internalVedleggList.isEmpty()) {
             return ResponseEntity(HttpStatus.NO_CONTENT)
         }
@@ -46,6 +44,9 @@ class VedleggController(
                     )
                 }.filter { it.antallVedlegg > 0 }
                 .sortedWith(compareByDescending<VedleggResponse> { it.innsendelsesfrist }.thenByDescending { it.datoLagtTil })
+        if (vedleggResponses.isNotEmpty()) {
+            tilgangskontrollService.loggVisningAvDigisosSak(sak, "/$fiksDigisosId/vedlegg")
+        }
         return ResponseEntity.ok(vedleggResponses)
     }
 

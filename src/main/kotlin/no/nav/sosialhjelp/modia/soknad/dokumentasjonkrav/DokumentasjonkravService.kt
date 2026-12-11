@@ -1,9 +1,9 @@
 package no.nav.sosialhjelp.modia.soknad.dokumentasjonkrav
 
+import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.modia.digisossak.domain.Dokumentasjonkrav
 import no.nav.sosialhjelp.modia.digisossak.domain.OppgaveStatus
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.logger
 import no.nav.sosialhjelp.modia.soknad.vedlegg.InternalVedlegg
 import no.nav.sosialhjelp.modia.soknad.vedlegg.VedleggService
@@ -11,12 +11,10 @@ import org.springframework.stereotype.Component
 
 @Component
 class DokumentasjonkravService(
-    private val fiksClient: FiksClient,
     private val eventService: EventService,
     private val vedleggService: VedleggService,
 ) {
-    fun hentDokumentasjonkrav(fiksDigiosId: String): List<DokumentasjonkravResponse> {
-        val digisosSak = fiksClient.hentDigisosSak(fiksDigiosId)
+    fun hentDokumentasjonkrav(digisosSak: DigisosSak): List<DokumentasjonkravResponse> {
         val model = eventService.createModel(digisosSak)
 
         if (model.dokumentasjonkrav.isEmpty()) {

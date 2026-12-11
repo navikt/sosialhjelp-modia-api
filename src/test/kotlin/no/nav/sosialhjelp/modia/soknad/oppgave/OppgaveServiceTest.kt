@@ -9,7 +9,6 @@ import no.nav.sosialhjelp.api.fiks.EttersendtInfoNAV
 import no.nav.sosialhjelp.modia.digisossak.domain.InternalDigisosSoker
 import no.nav.sosialhjelp.modia.digisossak.domain.Oppgave
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.soknad.vedlegg.InternalVedlegg
 import no.nav.sosialhjelp.modia.soknad.vedlegg.VedleggService
 import org.assertj.core.api.Assertions.assertThat
@@ -18,10 +17,9 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
 
 internal class OppgaveServiceTest {
-    private val fiksClient: FiksClient = mockk()
     private val eventService: EventService = mockk()
     private val vedleggService: VedleggService = mockk()
-    private val service = OppgaveService(fiksClient, eventService, vedleggService)
+    private val service = OppgaveService(eventService, vedleggService)
 
     private val mockDigisosSak: DigisosSak = mockk()
     private val mockEttersendtInfoNAV: EttersendtInfoNAV = mockk()
@@ -45,7 +43,7 @@ internal class OppgaveServiceTest {
     @BeforeEach
     fun init() {
         clearAllMocks()
-        coEvery { fiksClient.hentDigisosSak(any()) } returns mockDigisosSak
+        every { mockDigisosSak.fiksDigisosId } returns "123"
         every { mockDigisosSak.sokerFnr } returns "fnr"
         every { mockDigisosSak.ettersendtInfoNAV } returns mockEttersendtInfoNAV
     }
@@ -56,7 +54,7 @@ internal class OppgaveServiceTest {
 
         coEvery { eventService.createModel(any()) } returns model
 
-        val oppgaver = service.hentOppgaver("123")
+        val oppgaver = service.hentOppgaver(mockDigisosSak)
 
         assertThat(oppgaver).isNotNull
         assertThat(oppgaver).isEmpty()
@@ -70,7 +68,7 @@ internal class OppgaveServiceTest {
         coEvery { eventService.createModel(any()) } returns model
         coEvery { vedleggService.hentEttersendteVedlegg(any(), any()) } returns emptyList()
 
-        val oppgaver = service.hentOppgaver("123")
+        val oppgaver = service.hentOppgaver(mockDigisosSak)
 
         assertThat(oppgaver).isNotNull
         assertThat(oppgaver[0].dokumenttype).isEqualTo(type)
@@ -86,7 +84,7 @@ internal class OppgaveServiceTest {
         coEvery { eventService.createModel(any()) } returns model
         coEvery { vedleggService.hentEttersendteVedlegg(any(), any()) } returns emptyList()
 
-        val oppgaver = service.hentOppgaver("123")
+        val oppgaver = service.hentOppgaver(mockDigisosSak)
 
         assertThat(oppgaver).isNotNull
         assertThat(oppgaver[0].dokumenttype).isEqualTo(type)
@@ -109,7 +107,7 @@ internal class OppgaveServiceTest {
         coEvery { eventService.createModel(any()) } returns model
         coEvery { vedleggService.hentEttersendteVedlegg(any(), any()) } returns emptyList()
 
-        val oppgaver = service.hentOppgaver("123")
+        val oppgaver = service.hentOppgaver(mockDigisosSak)
 
         assertThat(oppgaver).isNotNull
         assertThat(oppgaver.size == 4)
@@ -152,7 +150,7 @@ internal class OppgaveServiceTest {
             ) // Filtreres bort pga tillegsinfo
         // Så type3 er den eneste oppgaven uten vedlegg
 
-        val oppgaver = service.hentOppgaver("123")
+        val oppgaver = service.hentOppgaver(mockDigisosSak)
 
         assertThat(oppgaver).isNotNull
         assertThat(oppgaver).hasSize(1)
@@ -184,7 +182,7 @@ internal class OppgaveServiceTest {
                 InternalVedlegg(type, tillegg, frist, 2, tidspunktEtterKrav, tidspunktEtterKrav.plusDays(1)),
             )
 
-        val oppgaver = service.hentOppgaver("123")
+        val oppgaver = service.hentOppgaver(mockDigisosSak)
 
         assertThat(oppgaver).isNotNull
         assertThat(oppgaver).hasSize(0) // Begge blir registrert med vedlegg og dermed filtrert bort.

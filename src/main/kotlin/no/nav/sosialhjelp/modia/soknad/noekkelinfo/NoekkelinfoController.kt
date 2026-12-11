@@ -3,7 +3,6 @@ package no.nav.sosialhjelp.modia.soknad.noekkelinfo
 import no.nav.sosialhjelp.modia.tilgang.TilgangskontrollService
 import no.nav.sosialhjelp.modia.utils.Ident
 import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpMethod
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -22,11 +21,11 @@ class NoekkelinfoController(
     fun hentNoekkelInfo(
         @PathVariable fiksDigisosId: String,
         @RequestHeader(value = HttpHeaders.AUTHORIZATION) token: String,
-        @RequestBody ident: Ident,
+        @RequestBody(required = false) ident: Ident?,
     ): ResponseEntity<SoknadNoekkelinfoResponse> {
-        tilgangskontrollService.harTilgang(ident.fnr, token, "/$fiksDigisosId/noekkelinfo", HttpMethod.POST)
-
-        val noekkelinfo = noekkelinfoService.hentNoekkelInfo(fiksDigisosId)
+        val sak = tilgangskontrollService.hentDigisosSakMedTilgang(fiksDigisosId, token, ident?.fnr)
+        val noekkelinfo = noekkelinfoService.hentNoekkelInfo(sak)
+        tilgangskontrollService.loggVisningAvDigisosSak(sak, "/$fiksDigisosId/noekkelinfo")
         return ResponseEntity.ok().body(noekkelinfo)
     }
 }

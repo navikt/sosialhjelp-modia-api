@@ -3,7 +3,6 @@ package no.nav.sosialhjelp.modia.soknad.vilkar
 import no.nav.sosialhjelp.modia.tilgang.TilgangskontrollService
 import no.nav.sosialhjelp.modia.utils.Ident
 import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PathVariable
@@ -23,13 +22,14 @@ class VilkarController(
     fun hentOppgaver(
         @PathVariable fiksDigisosId: String,
         @RequestHeader(value = HttpHeaders.AUTHORIZATION) token: String,
-        @RequestBody ident: Ident,
+        @RequestBody(required = false) ident: Ident?,
     ): ResponseEntity<List<VilkarResponse>> {
-        tilgangskontrollService.harTilgang(ident.fnr, token, "/$fiksDigisosId/vilkar", HttpMethod.POST)
-        val vilkar = vilkarService.hentVilkar(fiksDigisosId)
+        val sak = tilgangskontrollService.hentDigisosSakMedTilgang(fiksDigisosId, token, ident?.fnr)
+        val vilkar = vilkarService.hentVilkar(sak)
         if (vilkar.isEmpty()) {
             return ResponseEntity(HttpStatus.NO_CONTENT)
         }
+        tilgangskontrollService.loggVisningAvDigisosSak(sak, "/$fiksDigisosId/vilkar")
         return ResponseEntity.ok(vilkar)
     }
 }

@@ -31,7 +31,8 @@ internal class VedleggControllerTest {
     internal fun setUp() {
         clearAllMocks()
 
-        coEvery { tilgangskontrollService.harTilgang(any(), any(), any(), any()) } just Runs
+        coEvery { tilgangskontrollService.hentDigisosSakMedTilgang(any(), any(), any()) } returns mockk()
+        coEvery { tilgangskontrollService.loggVisningAvDigisosSak(any(), any()) } just Runs
     }
 
     @Test

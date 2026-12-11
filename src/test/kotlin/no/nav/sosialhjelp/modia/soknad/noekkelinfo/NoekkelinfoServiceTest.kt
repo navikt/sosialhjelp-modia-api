@@ -14,7 +14,6 @@ import no.nav.sosialhjelp.modia.digisossak.domain.SoknadsStatus.MOTTATT
 import no.nav.sosialhjelp.modia.digisossak.event.EventService
 import no.nav.sosialhjelp.modia.digisossak.event.SOKNAD_DEFAULT_TITTEL
 import no.nav.sosialhjelp.modia.digisossak.event.Titler.SOKNAD_SENDT
-import no.nav.sosialhjelp.modia.digisossak.fiks.FiksClient
 import no.nav.sosialhjelp.modia.kommune.KommuneService
 import no.nav.sosialhjelp.modia.kommune.KommunenavnService
 import no.nav.sosialhjelp.modia.unixToLocalDateTime
@@ -24,11 +23,10 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
 
 internal class NoekkelinfoServiceTest {
-    private val fiksClient: FiksClient = mockk()
     private val eventService: EventService = mockk()
     private val kommunenavnService: KommunenavnService = mockk()
     private val kommuneService: KommuneService = mockk()
-    private val service = NoekkelinfoService(fiksClient, eventService, kommunenavnService, kommuneService)
+    private val service = NoekkelinfoService(eventService, kommunenavnService, kommuneService)
 
     private val mockDigisosSak: DigisosSak = mockk()
 
@@ -45,7 +43,7 @@ internal class NoekkelinfoServiceTest {
     internal fun setUp() {
         clearAllMocks()
 
-        coEvery { fiksClient.hentDigisosSak(any()) } returns mockDigisosSak
+        every { mockDigisosSak.fiksDigisosId } returns "123"
         every { mockDigisosSak.sistEndret } returns 123456789
         every { mockDigisosSak.kommunenummer } returns kommunenr
         every { kommunenavnService.hentKommunenavnFor(any()) } returns kommunenavn
@@ -68,7 +66,7 @@ internal class NoekkelinfoServiceTest {
         coEvery { eventService.createModel(any()) } returns model
         every { mockDigisosSak.digisosSoker } returns null
 
-        val noekkelinfo = service.hentNoekkelInfo("123")
+        val noekkelinfo = service.hentNoekkelInfo(mockDigisosSak)
 
         assertThat(noekkelinfo.status).isEqualTo(MOTTATT)
         assertThat(noekkelinfo.tittel).isEqualTo(SOKNAD_DEFAULT_TITTEL)
@@ -98,7 +96,7 @@ internal class NoekkelinfoServiceTest {
         coEvery { eventService.createModel(any()) } returns model
         every { mockDigisosSak.digisosSoker } returns null
 
-        val noekkelinfo = service.hentNoekkelInfo("123")
+        val noekkelinfo = service.hentNoekkelInfo(mockDigisosSak)
 
         assertThat(noekkelinfo.status).isEqualTo(MOTTATT)
         assertThat(noekkelinfo.tittel).isEqualTo(SOKNAD_DEFAULT_TITTEL)
@@ -127,7 +125,7 @@ internal class NoekkelinfoServiceTest {
         coEvery { eventService.createModel(any()) } returns model
         every { mockDigisosSak.digisosSoker } returns null
 
-        val noekkelinfo = service.hentNoekkelInfo("123")
+        val noekkelinfo = service.hentNoekkelInfo(mockDigisosSak)
 
         assertThat(noekkelinfo.status).isEqualTo(MOTTATT)
         assertThat(noekkelinfo.tittel).isEqualTo(SOKNAD_DEFAULT_TITTEL)
@@ -156,7 +154,7 @@ internal class NoekkelinfoServiceTest {
         coEvery { eventService.createModel(any()) } returns model
         every { mockDigisosSak.digisosSoker } returns null
 
-        val noekkelinfo = service.hentNoekkelInfo("123")
+        val noekkelinfo = service.hentNoekkelInfo(mockDigisosSak)
 
         assertThat(noekkelinfo.status).isEqualTo(MOTTATT)
         assertThat(noekkelinfo.tittel).isEqualTo(SOKNAD_DEFAULT_TITTEL)
@@ -180,7 +178,7 @@ internal class NoekkelinfoServiceTest {
         coEvery { eventService.createModel(any()) } returns model
         every { mockDigisosSak.digisosSoker } returns null
 
-        val noekkelinfo = service.hentNoekkelInfo("123")
+        val noekkelinfo = service.hentNoekkelInfo(mockDigisosSak)
 
         assertThat(noekkelinfo.status).isEqualTo(MOTTATT)
         assertThat(noekkelinfo.tittel).isEqualTo(SOKNAD_DEFAULT_TITTEL)
@@ -202,7 +200,7 @@ internal class NoekkelinfoServiceTest {
         every { mockDigisosSak.digisosSoker } returns null
         coEvery { kommuneService.getBehandlingsanvarligKommune(any()) } returns kommunenavn2
 
-        val noekkelinfo = service.hentNoekkelInfo("123")
+        val noekkelinfo = service.hentNoekkelInfo(mockDigisosSak)
 
         assertThat(noekkelinfo.kommunenavn).isEqualTo(kommunenavn2)
     }
@@ -217,7 +215,7 @@ internal class NoekkelinfoServiceTest {
         every { mockDigisosSak.digisosSoker } returns null
         coEvery { kommuneService.getBehandlingsanvarligKommune(any()) } returns null
 
-        val noekkelinfo = service.hentNoekkelInfo("123")
+        val noekkelinfo = service.hentNoekkelInfo(mockDigisosSak)
 
         assertThat(noekkelinfo.kommunenavn).isEqualTo(kommunenavn)
     }
