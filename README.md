@@ -12,13 +12,13 @@ Interne henvendelser kan sendes via Slack i kanalen #team_digisos.
 
 ## Teknologi
 * Kotlin
-* JDK 21
+* JDK 25
 * Gradle
 * Spring-boot
 * Redis (cache)
 
 ### Krav
-- JDK 21
+- JDK 25
 
 ## Bygging og kjøring av tester
 Bygge og kjør tester ved å kjøre: `./gradlew test`

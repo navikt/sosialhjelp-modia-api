@@ -21,8 +21,8 @@ buildscript {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 ktlint {
@@ -107,11 +107,12 @@ repositories {
 }
 
 kotlin {
+    jvmToolchain(25)
     compilerOptions { freeCompilerArgs = listOf("-Xjsr305=strict") }
 }
 
 tasks.withType<KotlinCompile> {
-    compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_25)
 }
 
 tasks.withType<Test> {
