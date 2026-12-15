@@ -85,6 +85,6 @@ springdoc = [
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-plugin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
-ktlint = "org.jlleitschuh.gradle.ktlint:14.2.0"
+ktlint = "org.jlleitschuh.gradle.ktlint:15.0.1"
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
 versions = "io.github.ben-manes.versions:0.67.0"
