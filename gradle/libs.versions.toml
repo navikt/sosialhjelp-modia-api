@@ -21,7 +21,7 @@ sosialhjelpCommon = "3.0.1"
 sosialhjelpHendelser = "3.0.1"
 spring-boot = "4.2.0"
 springRetry = "2.0.13"
-springdoc = "3.2.1"
+springdoc = "3.3.0"
 syslog4j = "0.9.63"
 
 [libraries]
