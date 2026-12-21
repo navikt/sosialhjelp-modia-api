@@ -30,16 +30,6 @@ ktlint {
 }
 
 dependencies {
-
-    // Kritisk sårbarhet CVE-2026-65905
-    constraints {
-        implementation("org.apache.tomcat.embed:tomcat-embed-core") {
-            version {
-                strictly("11.0.25")
-            }
-        }
-    }
-
     implementation(kotlin("stdlib"))
     implementation(kotlin("reflect"))
 
@@ -91,8 +81,8 @@ dependencies {
     testImplementation(libs.mockwebserver)
 }
 
-val githubUser: String? by project
-val githubPassword: String? by project
+val githubUser: String? = project.property("githubUser") as String?
+val githubPassword: String? = project.property("githubPassword") as String?
 
 repositories {
     mavenCentral()
