@@ -91,18 +91,11 @@ dependencies {
     testImplementation(libs.mockwebserver)
 }
 
-val githubUser: String? by project
-val githubPassword: String? by project
-
 repositories {
     mavenCentral()
     maven("https://plugins.gradle.org/m2/")
     maven {
-        url = uri("https://maven.pkg.github.com/navikt/*")
-        credentials {
-            username = githubUser
-            password = githubPassword
-        }
+        url = uri("https://github-package-registry-mirror.gc.nav.no/cached/maven-release")
     }
 }
 
